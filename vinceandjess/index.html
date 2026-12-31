@@ -166,22 +166,27 @@
       margin-bottom: 26px;
     }
 
-    /* Keep guest name (~20ch) and food dropdown on one row across all screen widths */
+    /* Keep guest name and food choice adjacent on one line with no gap */
     .guest-row {
-      display: grid;
-      grid-template-columns: minmax(0, 20ch) minmax(108px, 136px);
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0;
+      align-items: stretch;
+      width: 100%;
     }
 
     .guest-row input[type="text"] {
-      width: 100%;
-      max-width: 20ch;
+      flex: 1 1 auto;
+      min-width: 0;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
     }
 
     .guest-row select {
-      width: 100%;
+      flex: 0 0 auto;
+      border-left: none;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
     }
 
     .guest-row input::placeholder {
@@ -242,10 +247,6 @@
       }
       .rsvp-section {
         padding: 20px 14px 24px;
-      }
-      .guest-row {
-        grid-template-columns: minmax(0, 1fr) minmax(96px, 112px);
-        gap: 6px;
       }
       .guest-row input[type="text"],
       .guest-row select {
