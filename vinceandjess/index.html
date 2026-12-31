@@ -19,7 +19,7 @@
     }
     .card {
       background: #ffffff;
-      max-width: 480px;
+      max-width: 560px;
       width: 100%;
       padding: 36px 28px;
       border-radius: 10px;
@@ -39,19 +39,35 @@
       font-weight: bold;
     }
     select,
-    textarea {
-      width: 100%;
+    input[type="text"] {
       padding: 10px 12px;
       font-size: 1rem;
       font-family: system-ui, -apple-system, sans-serif;
       border: 1px solid #ccc;
       border-radius: 6px;
-      margin-bottom: 20px;
       background: #fff;
     }
-    textarea {
-      min-height: 110px;
-      resize: vertical;
+    #numAttending {
+      width: 100%;
+      margin-bottom: 20px;
+    }
+    #guests-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .guest-row {
+      display: grid;
+      grid-template-columns: 1fr 150px;
+      gap: 10px;
+      align-items: center;
+    }
+    .guest-row input[type="text"] {
+      width: 100%;
+    }
+    .guest-row select {
+      width: 100%;
     }
     button {
       width: 100%;
@@ -83,6 +99,11 @@
     .status.error {
       color: #b3261e;
     }
+    @media (max-width: 480px) {
+      .guest-row {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -93,8 +114,8 @@
       <label for="numAttending">Number attending</label>
       <select id="numAttending" name="numAttending" required>
         <option value="0">0</option>
-        <option value="1">1</option>
-        <option value="2" selected>2</option>
+        <option value="1" selected>1</option>
+        <option value="2">2</option>
         <option value="3">3</option>
         <option value="4">4</option>
         <option value="5">5</option>
@@ -104,17 +125,13 @@
         <option value="9">9</option>
       </select>
 
-      <label for="names">Names of all who are attending</label>
-      <textarea
-        id="names"
-        name="names"
-        placeholder="e.g., Jane Doe, John Doe"
-        required
-      ></textarea>
+      <div id="guests-container" aria-label="Guest names and meal selections"></div>
+
       <div style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;" aria-hidden="true">
         <label for="website">Website</label>
         <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
       </div>
+
       <button type="submit" id="submit-btn">Submit</button>
       <div id="status" class="status" role="status" aria-live="polite"></div>
     </form>
@@ -122,13 +139,81 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzN268186AFfMvm5HT52QVfj2d-JM35kSbykx1EwHJ281PExYIQdKHgIMb1y9Rt9iIM/exec";
+    const FOOD_OPTIONS = ["beef", "fish", "vegetarian"];
 
     const form = document.getElementById("rsvp-form");
+    const numSelect = document.getElementById("numAttending");
+    const guestsContainer = document.getElementById("guests-container");
     const submitBtn = document.getElementById("submit-btn");
     const statusEl = document.getElementById("status");
 
+    function renderGuestRows(count) {
+      // Preserve existing guest inputs when resizing the dropdown
+      const existingValues = Array.from(guestsContainer.querySelectorAll(".guest-row")).map((row) => ({
+        name: row.querySelector('input[type="text"]').value,
+        food: row.querySelector("select").value
+      }));
+
+      guestsContainer.innerHTML = "";
+
+      for (let i = 1; i <= count; i++) {
+        const row = document.createElement("div");
+        row.className = "guest-row";
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.name = `guestName_${i}`;
+        nameInput.placeholder = `name of guest ${i}`;
+        nameInput.required = true;
+        if (existingValues[i - 1]) {
+          nameInput.value = existingValues[i - 1].name;
+        }
+
+        const foodSelect = document.createElement("select");
+        foodSelect.name = `guestFood_${i}`;
+        foodSelect.setAttribute("aria-label", `Meal choice for guest ${i}`);
+        foodSelect.required = true;
+
+        for (const optionValue of FOOD_OPTIONS) {
+          const opt = document.createElement("option");
+          opt.value = optionValue;
+          opt.textContent = optionValue;
+          foodSelect.appendChild(opt);
+        }
+
+        if (existingValues[i - 1] && FOOD_OPTIONS.includes(existingValues[i - 1].food)) {
+          foodSelect.value = existingValues[i - 1].food;
+        }
+
+        row.appendChild(nameInput);
+        row.appendChild(foodSelect);
+        guestsContainer.appendChild(row);
+      }
+    }
+
+    function buildNamesSummary() {
+      const rows = Array.from(guestsContainer.querySelectorAll(".guest-row"));
+      return rows
+        .map((row) => {
+          const name = row.querySelector('input[type="text"]').value.trim();
+          const food = row.querySelector("select").value;
+          return `${name} (${food})`;
+        })
+        .join(" | ");
+    }
+
+    numSelect.addEventListener("change", () => {
+      renderGuestRows(Number(numSelect.value));
+    });
+
+    // Initial render for default selection (1)
+    renderGuestRows(Number(numSelect.value));
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+
+      const count = Number(numSelect.value);
+      const namesSummary = count > 0 ? buildNamesSummary() : "";
 
       submitBtn.disabled = true;
       submitBtn.textContent = "Submitting...";
@@ -136,7 +221,11 @@
       statusEl.className = "status";
 
       try {
-        const formData = new FormData(form);
+        const formData = new FormData();
+        formData.append("numAttending", String(count));
+        formData.append("names", namesSummary);
+        formData.append("website", document.getElementById("website").value);
+
         const response = await fetch(SCRIPT_URL, {
           method: "POST",
           body: formData
@@ -147,6 +236,7 @@
           statusEl.textContent = "Thank you! Your RSVP has been recorded.";
           statusEl.className = "status success";
           form.reset();
+          renderGuestRows(Number(numSelect.value));
         } else {
           throw new Error(result.error || "Submission failed");
         }
