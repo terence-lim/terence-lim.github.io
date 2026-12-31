@@ -230,11 +230,35 @@
 
     .confirmation-message {
       text-align: center;
-      padding: 44px 20px;
+      padding: 24px 16px;
       font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: clamp(1.3rem, 3.5vw, 1.65rem);
-      line-height: 1.65;
+      line-height: 1.6;
       color: var(--text-sage);
+    }
+
+    .confirmation-title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(1.15rem, 3.2vw, 1.45rem);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-sage);
+      margin-bottom: 16px;
+    }
+
+    .confirmation-contact {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      margin-top: 14px;
+      margin-bottom: 24px;
+    }
+
+    .beagle-illustration {
+      display: block;
+      margin: 0 auto;
+      max-width: 180px;
+      width: 100%;
+      height: auto;
     }
 
     @media (max-width: 520px) {
@@ -282,7 +306,8 @@
         <span class="names-line">
           Jess <span class="script-and">and</span> Vince
         </span>
-        <span class="wedding-subtitle">Wedding</span>
+        <span class="wedding-subtitle">Wedding March 19, 2027</span>
+        <span class="wedding-subtitle">RSVP and menu choices</span>
       </h1>
     </header>
 
@@ -317,7 +342,13 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzN268186AFfMvm5HT52QVfj2d-JM35kSbykx1EwHJ281PExYIQdKHgIMb1y9Rt9iIM/exec";
-    const FOOD_OPTIONS = ["beef", "fish", "vegetarian"];
+    
+    // Meal options with corresponding unicode emoji symbols
+    const FOOD_OPTIONS = [
+      { value: "beef", label: "beef 🥩" },
+      { value: "fish", label: "fish 🐟" },
+      { value: "vegetarian", label: "vegetarian 🥗" }
+    ];
 
     const heroHeader = document.getElementById("hero-header");
     const rsvpSection = document.getElementById("rsvp-section");
@@ -333,7 +364,7 @@
         const select = row.querySelector("select");
         return {
           name: input ? input.value : "",
-          food: select ? select.value : FOOD_OPTIONS[0]
+          food: select ? select.value : FOOD_OPTIONS[0].value
         };
       });
 
@@ -378,14 +409,14 @@
         foodSelect.setAttribute("aria-label", `Meal choice for guest ${i}`);
         foodSelect.required = true;
 
-        for (const optionValue of FOOD_OPTIONS) {
+        for (const optData of FOOD_OPTIONS) {
           const opt = document.createElement("option");
-          opt.value = optionValue;
-          opt.textContent = optionValue;
+          opt.value = optData.value;
+          opt.textContent = optData.label;
           foodSelect.appendChild(opt);
         }
 
-        if (existingValues[i - 1] && FOOD_OPTIONS.includes(existingValues[i - 1].food)) {
+        if (existingValues[i - 1] && FOOD_OPTIONS.some(o => o.value === existingValues[i - 1].food)) {
           foodSelect.value = existingValues[i - 1].food;
         }
 
@@ -395,4 +426,86 @@
       }
     }
 
-    function buildNames
+    function buildNamesSummary(count) {
+      if (count === 0) {
+        const decliningInput = document.getElementById("decliningNames");
+        return decliningInput ? decliningInput.value.trim() : "";
+      }
+
+      const rows = Array.from(guestsContainer.querySelectorAll(".guest-row"));
+      return rows
+        .map((row) => {
+          const name = row.querySelector('input[type="text"]').value.trim();
+          const food = row.querySelector("select").value;
+          return `${name} (${food})`;
+        })
+        .join(" | ");
+    }
+
+    numSelect.addEventListener("change", () => {
+      renderGuestRows(Number(numSelect.value));
+    });
+
+    // Initial render for default selection (1)
+    renderGuestRows(Number(numSelect.value));
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const count = Number(numSelect.value);
+      const namesSummary = buildNamesSummary(count);
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+      statusEl.textContent = "";
+      statusEl.className = "status";
+
+      try {
+        const formData = new FormData();
+        formData.append("numAttending", String(count));
+        formData.append("names", namesSummary);
+        formData.append("website", document.getElementById("website").value);
+
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: formData
+        });
+
+        const result = await response.json();
+        if (result.ok) {
+          heroHeader.remove();
+          
+          let mainMessage = "";
+          if (count === 0) {
+            mainMessage = "Thank you for your response";
+          } else if (count === 1) {
+            mainMessage = "Thank you for your response for 1 guest";
+          } else {
+            mainMessage = `Thank you for your response for ${count} guests`;
+          }
+
+          rsvpSection.innerHTML = `
+            <div class="confirmation-message">
+              <div class="confirmation-title">${mainMessage}</div>
+              <div class="confirmation-contact">
+                Please WhatsApp us at (1)-908-221-0878 if you have any questions.
+              </div>
+              <img 
+                src="beagle.webp" 
+                class="beagle-illustration" 
+              />
+            </div>
+          `;
+        } else {
+          throw new Error(result.error || "Submission failed");
+        }
+      } catch (err) {
+        statusEl.textContent = "Something went wrong. Please try again.";
+        statusEl.className = "status error";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit";
+      }
+    });
+  </script>
+</body>
+</html>

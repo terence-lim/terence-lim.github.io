@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jess and Vince Wedding</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Great+Vibes&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text-sage: #7d8a86;
+      --text-muted: #939f9b;
+      --accent-blue: #7e90bb;
+      --accent-blue-dark: #6375a1;
+      --border: #dfe4e1;
+      --success: #5d7c58;
+      --error: #a65454;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text-sage);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Transparent PNG corner florals */
+    .floral {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      height: auto;
+      opacity: 0.95;
+    }
+
+    .floral-top-left {
+      top: 0;
+      left: 0;
+      width: min(360px, 46vw);
+    }
+
+    .floral-bottom-right {
+      bottom: 0;
+      right: 0;
+      width: min(340px, 44vw);
+    }
+
+    .page-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 640px;
+      padding: 64px 16px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Heading echoing the airy stacked serif + script layout */
+    .hero {
+      text-align: center;
+      margin: 12px 0 42px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--text-sage);
+    }
+
+    .hero .names-line {
+      display: block;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(1.9rem, 5vw, 2.75rem);
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .hero .script-and {
+      display: inline-block;
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(1.9rem, 4.8vw, 2.6rem);
+      text-transform: none;
+      letter-spacing: 0.02em;
+      margin: 0 0.22em;
+      color: var(--text-sage);
+      vertical-align: middle;
+    }
+
+    .hero .wedding-subtitle {
+      display: block;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(1.1rem, 2.8vw, 1.35rem);
+      font-weight: 400;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      margin-top: 8px;
+      color: var(--text-muted);
+    }
+
+    /* Airy, minimal form card blending into the white canvas */
+    .rsvp-section {
+      width: 100%;
+      max-width: 540px;
+      padding: 28px 24px 32px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+
+    label {
+      display: block;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-sage);
+      margin-bottom: 10px;
+    }
+
+    select,
+    input[type="text"] {
+      min-width: 0;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      color: #4f5b57;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background-color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    select:focus,
+    input[type="text"]:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(126, 144, 187, 0.14);
+    }
+
+    #numAttending {
+      width: 100%;
+      margin-bottom: 24px;
+    }
+
+    #guests-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    /* Keep guest name and food choice on one line with a small gap */
+    .guest-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .guest-row input[type="text"] {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .guest-row select {
+      flex: 0 0 auto;
+    }
+
+    .guest-row input::placeholder {
+      color: #a6b0ac;
+      font-style: italic;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background-color: var(--accent-blue);
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--accent-blue-dark);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 16px;
+      text-align: center;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+      min-height: 1.4em;
+    }
+
+    .status.error {
+      color: var(--error);
+    }
+
+    .confirmation-message {
+      text-align: center;
+      padding: 44px 20px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.3rem, 3.5vw, 1.65rem);
+      line-height: 1.65;
+      color: var(--text-sage);
+    }
+
+    @media (max-width: 520px) {
+      .page-wrapper {
+        padding-top: 44px;
+      }
+      .rsvp-section {
+        padding: 20px 14px 24px;
+      }
+      .guest-row {
+        gap: 8px;
+      }
+      .guest-row input[type="text"],
+      .guest-row select {
+        padding: 9px 8px;
+        font-size: 0.95rem;
+      }
+      .floral-top-left {
+        width: 210px;
+      }
+      .floral-bottom-right {
+        width: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Corner floral PNGs (place both files in the same folder as index.html) -->
+  <img
+    src="floraltopleft.png"
+    alt=""
+    class="floral floral-top-left"
+    aria-hidden="true"
+  />
+  <img
+    src="floralbottomright.png"
+    alt=""
+    class="floral floral-bottom-right"
+    aria-hidden="true"
+  />
+
+  <main class="page-wrapper" id="rsvp">
+    <header class="hero" id="hero-header">
+      <h1>
+        <span class="names-line">
+          Jess <span class="script-and">and</span> Vince
+        </span>
+        <span class="wedding-subtitle">Wedding</span>
+      </h1>
+    </header>
+
+    <section class="rsvp-section" id="rsvp-section" aria-label="Wedding RSVP form">
+      <form id="rsvp-form">
+        <label for="numAttending">Number attending</label>
+        <select id="numAttending" name="numAttending" required>
+          <option value="0">0</option>
+          <option value="1" selected>1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+        </select>
+
+        <div id="guests-container" aria-label="Guest names and meal selections"></div>
+
+        <div style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;" aria-hidden="true">
+          <label for="website">Website</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <button type="submit" id="submit-btn">Submit</button>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzN268186AFfMvm5HT52QVfj2d-JM35kSbykx1EwHJ281PExYIQdKHgIMb1y9Rt9iIM/exec";
+    const FOOD_OPTIONS = ["beef", "fish", "vegetarian"];
+
+    const heroHeader = document.getElementById("hero-header");
+    const rsvpSection = document.getElementById("rsvp-section");
+    const form = document.getElementById("rsvp-form");
+    const numSelect = document.getElementById("numAttending");
+    const guestsContainer = document.getElementById("guests-container");
+    const submitBtn = document.getElementById("submit-btn");
+    const statusEl = document.getElementById("status");
+
+    function renderGuestRows(count) {
+      const existingValues = Array.from(guestsContainer.querySelectorAll(".guest-row")).map((row) => {
+        const input = row.querySelector('input[type="text"]');
+        const select = row.querySelector("select");
+        return {
+          name: input ? input.value : "",
+          food: select ? select.value : FOOD_OPTIONS[0]
+        };
+      });
+
+      guestsContainer.innerHTML = "";
+
+      if (count === 0) {
+        const row = document.createElement("div");
+        row.className = "guest-row";
+
+        const decliningInput = document.createElement("input");
+        decliningInput.type = "text";
+        decliningInput.name = "decliningNames";
+        decliningInput.id = "decliningNames";
+        decliningInput.placeholder = "Names of guests declining";
+        decliningInput.maxLength = 200;
+        decliningInput.required = true;
+        if (existingValues[0]) {
+          decliningInput.value = existingValues[0].name;
+        }
+
+        row.appendChild(decliningInput);
+        guestsContainer.appendChild(row);
+        return;
+      }
+
+      for (let i = 1; i <= count; i++) {
+        const row = document.createElement("div");
+        row.className = "guest-row";
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.name = `guestName_${i}`;
+        nameInput.placeholder = `name of guest ${i}`;
+        nameInput.maxLength = 60;
+        nameInput.required = true;
+        if (existingValues[i - 1]) {
+          nameInput.value = existingValues[i - 1].name;
+        }
+
+        const foodSelect = document.createElement("select");
+        foodSelect.name = `guestFood_${i}`;
+        foodSelect.setAttribute("aria-label", `Meal choice for guest ${i}`);
+        foodSelect.required = true;
+
+        for (const optionValue of FOOD_OPTIONS) {
+          const opt = document.createElement("option");
+          opt.value = optionValue;
+          opt.textContent = optionValue;
+          foodSelect.appendChild(opt);
+        }
+
+        if (existingValues[i - 1] && FOOD_OPTIONS.includes(existingValues[i - 1].food)) {
+          foodSelect.value = existingValues[i - 1].food;
+        }
+
+        row.appendChild(nameInput);
+        row.appendChild(foodSelect);
+        guestsContainer.appendChild(row);
+      }
+    }
+
+    function buildNames
