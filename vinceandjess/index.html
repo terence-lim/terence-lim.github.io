@@ -17,9 +17,6 @@
       --text-muted: #939f9b;
       --accent-blue: #7e90bb;
       --accent-blue-dark: #6375a1;
-      --accent-blue-soft: #b8c6e0;
-      --accent-green: #9ab08a;
-      --accent-green-soft: #c5d3b8;
       --border: #dfe4e1;
       --success: #5d7c58;
       --error: #a65454;
@@ -67,7 +64,7 @@
       z-index: 1;
       width: 100%;
       max-width: 640px;
-      padding: 64px 24px 80px;
+      padding: 64px 16px 80px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -120,9 +117,9 @@
     /* Airy, minimal form card blending into the white canvas */
     .rsvp-section {
       width: 100%;
-      max-width: 520px;
-      padding: 28px 26px 32px;
-      background: rgba(255, 255, 255, 0.9);
+      max-width: 540px;
+      padding: 28px 24px 32px;
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid var(--border);
       border-radius: 2px;
     }
@@ -139,8 +136,9 @@
 
     select,
     input[type="text"] {
-      padding: 11px 14px;
-      font-size: 1.05rem;
+      min-width: 0;
+      padding: 10px 12px;
+      font-size: 1rem;
       font-family: "Cormorant Garamond", Georgia, serif;
       color: #4f5b57;
       border: 1px solid var(--border);
@@ -168,14 +166,20 @@
       margin-bottom: 26px;
     }
 
+    /* Keep guest name (~20ch) and food dropdown on one row across all screen widths */
     .guest-row {
       display: grid;
-      grid-template-columns: 1fr 145px;
-      gap: 12px;
+      grid-template-columns: minmax(0, 20ch) minmax(108px, 136px);
+      gap: 8px;
       align-items: center;
+      justify-content: space-between;
     }
 
-    .guest-row input[type="text"],
+    .guest-row input[type="text"] {
+      width: 100%;
+      max-width: 20ch;
+    }
+
     .guest-row select {
       width: 100%;
     }
@@ -219,23 +223,34 @@
       min-height: 1.4em;
     }
 
-    .status.success {
-      color: var(--success);
-    }
-
     .status.error {
       color: var(--error);
     }
 
+    .confirmation-message {
+      text-align: center;
+      padding: 44px 20px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.3rem, 3.5vw, 1.65rem);
+      line-height: 1.65;
+      color: var(--text-sage);
+    }
+
     @media (max-width: 520px) {
       .page-wrapper {
-        padding-top: 48px;
-      }
-      .guest-row {
-        grid-template-columns: 1fr;
+        padding-top: 44px;
       }
       .rsvp-section {
-        padding: 22px 18px 26px;
+        padding: 20px 14px 24px;
+      }
+      .guest-row {
+        grid-template-columns: minmax(0, 1fr) minmax(96px, 112px);
+        gap: 6px;
+      }
+      .guest-row input[type="text"],
+      .guest-row select {
+        padding: 9px 8px;
+        font-size: 0.95rem;
       }
       .floral-top-left {
         width: 210px;
@@ -252,14 +267,12 @@
     <path d="M-10 120 C40 70, 95 45, 165 25 C210 12, 245 8, 290 -4" stroke="#9ab08a" stroke-width="1.8" stroke-linecap="round"/>
     <path d="M18 92 C10 60, 28 32, 60 18" stroke="#a6ba97" stroke-width="1.3" stroke-linecap="round"/>
     <path d="M82 54 C96 76, 102 98, 108 118" stroke="#a6ba97" stroke-width="1.2" stroke-linecap="round"/>
-    <!-- Leaves -->
     <ellipse cx="48" cy="48" rx="18" ry="6" transform="rotate(-28 48 48)" fill="#b8caa8" fill-opacity="0.72"/>
     <ellipse cx="94" cy="36" rx="20" ry="6.5" transform="rotate(-12 94 36)" fill="#a5ba94" fill-opacity="0.65"/>
     <ellipse cx="144" cy="24" rx="16" ry="5" transform="rotate(-20 144 24)" fill="#c2d2b4" fill-opacity="0.7"/>
     <ellipse cx="76" cy="78" rx="17" ry="5.5" transform="rotate(38 76 78)" fill="#b3c6a3" fill-opacity="0.68"/>
     <ellipse cx="32" cy="112" rx="19" ry="5.5" transform="rotate(64 32 112)" fill="#a6ba96" fill-opacity="0.62"/>
     <ellipse cx="122" cy="68" rx="15" ry="4.8" transform="rotate(42 122 68)" fill="#c3d2b6" fill-opacity="0.68"/>
-    <!-- Periwinkle / dusty blue watercolor blossoms -->
     <g fill="#7e90bb" fill-opacity="0.72">
       <circle cx="62" cy="26" r="10"/>
       <circle cx="72" cy="20" r="8" fill="#9fb0d3" fill-opacity="0.78"/>
@@ -283,14 +296,12 @@
     <path d="M350 96 C295 140, 240 165, 175 186 C135 198, 95 206, 52 216" stroke="#9ab08a" stroke-width="1.8" stroke-linecap="round"/>
     <path d="M274 146 C262 118, 250 96, 232 76" stroke="#a6ba97" stroke-width="1.3" stroke-linecap="round"/>
     <path d="M210 176 C204 150, 198 128, 186 112" stroke="#a6ba97" stroke-width="1.2" stroke-linecap="round"/>
-    <!-- Leaves -->
     <ellipse cx="294" cy="144" rx="20" ry="6" transform="rotate(-32 294 144)" fill="#a5ba94" fill-opacity="0.68"/>
     <ellipse cx="250" cy="168" rx="18" ry="5.8" transform="rotate(-16 250 168)" fill="#b8caa8" fill-opacity="0.72"/>
     <ellipse cx="196" cy="186" rx="17" ry="5.2" transform="rotate(-10 196 186)" fill="#c2d2b4" fill-opacity="0.7"/>
     <ellipse cx="268" cy="112" rx="16" ry="5.2" transform="rotate(-55 268 112)" fill="#b3c6a3" fill-opacity="0.68"/>
     <ellipse cx="222" cy="136" rx="15" ry="4.8" transform="rotate(-62 222 136)" fill="#a6ba96" fill-opacity="0.62"/>
     <ellipse cx="152" cy="198" rx="16" ry="4.8" transform="rotate(8 152 198)" fill="#c3d2b6" fill-opacity="0.68"/>
-    <!-- Periwinkle / dusty blue watercolor blossoms -->
     <g fill="#7e90bb" fill-opacity="0.72">
       <ellipse cx="236" cy="82" rx="12" ry="8" transform="rotate(-24 236 82)"/>
       <ellipse cx="224" cy="88" rx="10" ry="7" transform="rotate(14 224 88)" fill="#9fb0d3" fill-opacity="0.78"/>
@@ -309,7 +320,7 @@
   </svg>
 
   <main class="page-wrapper" id="rsvp">
-    <header class="hero">
+    <header class="hero" id="hero-header">
       <h1>
         <span class="names-line">
           Jess <span class="script-and">and</span> Vince
@@ -318,7 +329,7 @@
       </h1>
     </header>
 
-    <section class="rsvp-section" aria-label="Wedding RSVP form">
+    <section class="rsvp-section" id="rsvp-section" aria-label="Wedding RSVP form">
       <form id="rsvp-form">
         <label for="numAttending">Number attending</label>
         <select id="numAttending" name="numAttending" required>
@@ -351,6 +362,8 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzN268186AFfMvm5HT52QVfj2d-JM35kSbykx1EwHJ281PExYIQdKHgIMb1y9Rt9iIM/exec";
     const FOOD_OPTIONS = ["beef", "fish", "vegetarian"];
 
+    const heroHeader = document.getElementById("hero-header");
+    const rsvpSection = document.getElementById("rsvp-section");
     const form = document.getElementById("rsvp-form");
     const numSelect = document.getElementById("numAttending");
     const guestsContainer = document.getElementById("guests-container");
@@ -373,6 +386,7 @@
         nameInput.type = "text";
         nameInput.name = `guestName_${i}`;
         nameInput.placeholder = `name of guest ${i}`;
+        nameInput.maxLength = 60;
         nameInput.required = true;
         if (existingValues[i - 1]) {
           nameInput.value = existingValues[i - 1].name;
@@ -442,17 +456,14 @@
 
         const result = await response.json();
         if (result.ok) {
-          statusEl.textContent = "Thank you! Your RSVP has been recorded.";
-          statusEl.className = "status success";
-          form.reset();
-          renderGuestRows(Number(numSelect.value));
+          heroHeader.remove();
+          rsvpSection.innerHTML = `<div class="confirmation-message">Thank you for your response for ${count} guests. See you on 19 March 2027</div>`;
         } else {
           throw new Error(result.error || "Submission failed");
         }
       } catch (err) {
         statusEl.textContent = "Something went wrong. Please try again.";
         statusEl.className = "status error";
-      } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "Submit";
       }
