@@ -328,12 +328,36 @@
     const statusEl = document.getElementById("status");
 
     function renderGuestRows(count) {
-      const existingValues = Array.from(guestsContainer.querySelectorAll(".guest-row")).map((row) => ({
-        name: row.querySelector('input[type="text"]').value,
-        food: row.querySelector("select").value
-      }));
+      const existingValues = Array.from(guestsContainer.querySelectorAll(".guest-row")).map((row) => {
+        const input = row.querySelector('input[type="text"]');
+        const select = row.querySelector("select");
+        return {
+          name: input ? input.value : "",
+          food: select ? select.value : FOOD_OPTIONS[0]
+        };
+      });
 
       guestsContainer.innerHTML = "";
+
+      if (count === 0) {
+        const row = document.createElement("div");
+        row.className = "guest-row";
+
+        const decliningInput = document.createElement("input");
+        decliningInput.type = "text";
+        decliningInput.name = "decliningNames";
+        decliningInput.id = "decliningNames";
+        decliningInput.placeholder = "Names of guests declining";
+        decliningInput.maxLength = 200;
+        decliningInput.required = true;
+        if (existingValues[0]) {
+          decliningInput.value = existingValues[0].name;
+        }
+
+        row.appendChild(decliningInput);
+        guestsContainer.appendChild(row);
+        return;
+      }
 
       for (let i = 1; i <= count; i++) {
         const row = document.createElement("div");
@@ -371,7 +395,12 @@
       }
     }
 
-    function buildNamesSummary() {
+    function buildNamesSummary(count) {
+      if (count === 0) {
+        const decliningInput = document.getElementById("decliningNames");
+        return decliningInput ? decliningInput.value.trim() : "";
+      }
+
       const rows = Array.from(guestsContainer.querySelectorAll(".guest-row"));
       return rows
         .map((row) => {
@@ -393,7 +422,7 @@
       event.preventDefault();
 
       const count = Number(numSelect.value);
-      const namesSummary = count > 0 ? buildNamesSummary() : "";
+      const namesSummary = buildNamesSummary(count);
 
       submitBtn.disabled = true;
       submitBtn.textContent = "Submitting...";
